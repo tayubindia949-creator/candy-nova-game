@@ -156,7 +156,9 @@ fun CandyNovaApp(
                     appViewModel.soundEngine.playClick()
                     navController.popBackStack()
                 },
-                onWatchRewardedAd = { gameViewModel.watchAdForExtraMoves(activity) }
+                onWatchRewardedAd = { gameViewModel.watchAdForExtraMoves(activity) },
+                onShowInterstitial = { gameViewModel.showInterstitialAd(activity) },
+                adPlacementProvider = appViewModel.adPlacementProvider
             )
         }
 

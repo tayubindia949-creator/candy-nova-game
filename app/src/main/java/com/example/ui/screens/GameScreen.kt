@@ -59,6 +59,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.viewinterop.AndroidView
+import android.widget.FrameLayout
+import com.example.monetization.AdPlacementProvider
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -98,7 +101,9 @@ fun GameScreen(
     onRestartLevel: () -> Unit,
     onNextLevel: (Int) -> Unit,
     onBackToMap: () -> Unit,
-    onWatchRewardedAd: () -> Unit
+    onWatchRewardedAd: () -> Unit,
+    onShowInterstitial: () -> Unit,
+    adPlacementProvider: AdPlacementProvider
 ) {
     val haptic = LocalHapticFeedback.current
     var showCombosDialog by remember { mutableStateOf(false) }
@@ -106,6 +111,14 @@ fun GameScreen(
     LaunchedEffect(uiState.explosions) {
         if (hapticsEnabled && uiState.explosions.any { it.targetCells.isNotEmpty() }) {
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        }
+    }
+
+    LaunchedEffect(uiState.phase, uiState.levelConfig.levelNumber) {
+        if (uiState.phase == GamePhase.WON &&
+            uiState.levelConfig.levelNumber % 3 == 0
+        ) {
+            onShowInterstitial()
         }
     }
 
@@ -336,6 +349,16 @@ fun GameScreen(
                     modifier = Modifier.fillMaxSize()
                 )
             }
+
+            AndroidView(
+                factory = { context ->
+                    FrameLayout(context).also { adPlacementProvider.showBannerIn(it) }
+                },
+                update = { adPlacementProvider.showBannerIn(it) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+            )
 
             Spacer(modifier = Modifier.height(8.dp))
         }

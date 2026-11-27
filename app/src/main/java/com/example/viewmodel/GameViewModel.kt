@@ -80,6 +80,12 @@ class GameViewModel(
         loadLevel(initialLevelNumber)
     }
 
+    fun showInterstitialAd(activity: Activity) {
+        if (adPlacementProvider.isReady(AdPlacement.LEVEL_INTERSTITIAL)) {
+            adPlacementProvider.showAd(activity, AdPlacement.LEVEL_INTERSTITIAL) { }
+        }
+    }
+
     fun watchAdForExtraMoves(activity: Activity) {
         val state = _uiState.value
         if (state.phase != GamePhase.LOST || state.extraMovesUsed) return

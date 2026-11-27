@@ -24,6 +24,10 @@ class UnityRewardedAdProvider : AdPlacementProvider,
     @Volatile private var rewardedLoaded = false
     @Volatile private var interstitialLoaded = false
     private var bannerAd: BannerAd? = null
+<<<<<<< HEAD
+=======
+    @Volatile private var bannerContainer: ViewGroup? = null
+>>>>>>> eead772 (Integrate banner interstitial and rewarded ads)
 
     override fun initialize(context: Context) {
         if (initialized) return
@@ -88,9 +92,27 @@ class UnityRewardedAdProvider : AdPlacementProvider,
     }
 
     fun showBannerIn(container: ViewGroup) {
+<<<<<<< HEAD
         val view = bannerAd?.view ?: return
         (view.parent as? ViewGroup)?.removeView(view)
         container.addView(view)
+=======
+        bannerContainer = container
+        val view = bannerAd?.view ?: return
+        container.post {
+            (view.parent as? ViewGroup)?.removeView(view)
+            if (view.parent == null) {
+                container.removeAllViews()
+                container.addView(
+                    view,
+                    ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    )
+                )
+            }
+        }
+>>>>>>> eead772 (Integrate banner interstitial and rewarded ads)
     }
 
     override fun onUnityAdsAdLoaded(placementId: String) {
@@ -190,6 +212,7 @@ class UnityRewardedAdProvider : AdPlacementProvider,
 
 interface AdPlacementProvider {
     fun initialize(context: Context)
+    fun showBannerIn(container: ViewGroup)
     fun isReady(placement: AdPlacement): Boolean
     fun showAd(
         activity: Activity,
