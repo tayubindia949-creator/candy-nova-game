@@ -24,6 +24,7 @@ class UnityRewardedAdProvider : AdPlacementProvider,
     @Volatile private var rewardedLoaded = false
     @Volatile private var interstitialLoaded = false
     private var bannerAd: BannerAd? = null
+    private var bannerContainer: ViewGroup? = null
 
     override fun initialize(context: Context) {
         if (initialized) return
@@ -81,6 +82,9 @@ class UnityRewardedAdProvider : AdPlacementProvider,
                 ) {
                     if (ad != null) {
                         bannerAd = ad
+                        bannerContainer?.let { container ->
+                            container.post { attachBanner(container, ad) }
+                        }
                     }
                 }
             }
@@ -88,9 +92,19 @@ class UnityRewardedAdProvider : AdPlacementProvider,
     }
 
     override fun showBannerIn(container: ViewGroup) {
-        val view = bannerAd?.view ?: return
+        bannerContainer = container
+        bannerAd?.let { ad ->
+            container.post { attachBanner(container, ad) }
+        }
+    }
+
+    private fun attachBanner(container: ViewGroup, ad: BannerAd) {
+        val view = ad.view
+        if (view.parent === container) return
         (view.parent as? ViewGroup)?.removeView(view)
-        container.addView(view)
+        if (view.parent == null) {
+            container.addView(view)
+        }
     }
 
     override fun onUnityAdsAdLoaded(placementId: String) {
