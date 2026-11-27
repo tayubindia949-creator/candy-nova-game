@@ -87,7 +87,7 @@ class UnityRewardedAdProvider : AdPlacementProvider,
         )
     }
 
-    fun showBannerIn(container: ViewGroup) {
+    override fun showBannerIn(container: ViewGroup) {
         val view = bannerAd?.view ?: return
         (view.parent as? ViewGroup)?.removeView(view)
         container.addView(view)
@@ -189,6 +189,7 @@ class UnityRewardedAdProvider : AdPlacementProvider,
 }
 
 interface AdPlacementProvider {
+    fun showBannerIn(container: ViewGroup)
     fun initialize(context: Context)
     fun isReady(placement: AdPlacement): Boolean
     fun showAd(
