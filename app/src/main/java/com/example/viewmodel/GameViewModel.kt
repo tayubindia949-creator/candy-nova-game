@@ -5,7 +5,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.audio.SoundEngine
+import android.app.Activity
 import com.example.data.ProgressRepository
+import com.example.monetization.AdPlacement
+import com.example.monetization.AdPlacementProvider
 import com.example.game.BoardEngine
 import com.example.game.LevelCatalog
 import com.example.game.SwapAttemptResult
@@ -55,13 +58,15 @@ data class GameUiState(
     val isNewHighScore: Boolean = false,
     val previousBestScore: Int = 0,
     val novaBonus: Int = 0,
-    val objectiveProgressList: List<ObjectiveProgress> = emptyList()
+    val objectiveProgressList: List<ObjectiveProgress> = emptyList(),
+    val extraMovesUsed: Boolean = false
 )
 
 class GameViewModel(
     initialLevelNumber: Int,
     private val progressRepository: ProgressRepository,
-    private val soundEngine: SoundEngine
+    private val soundEngine: SoundEngine,
+    private val adPlacementProvider: AdPlacementProvider
 ) : ViewModel() {
 
     private val engine = BoardEngine()
@@ -73,6 +78,36 @@ class GameViewModel(
 
     init {
         loadLevel(initialLevelNumber)
+    }
+
+    fun watchAdForExtraMoves(activity: Activity) {
+        val state = _uiState.value
+        if (state.phase != GamePhase.LOST || state.extraMovesUsed) return
+        if (!adPlacementProvider.isReady(AdPlacement.EXTRA_MOVES_REWARDED)) {
+            // Ads are still loading; ask provider to attempt a show/load without granting a reward.
+            adPlacementProvider.showAd(activity, AdPlacement.EXTRA_MOVES_REWARDED) { rewarded ->
+                if (rewarded) grantExtraMoves()
+            }
+            return
+        }
+        adPlacementProvider.showAd(activity, AdPlacement.EXTRA_MOVES_REWARDED) { rewarded ->
+            if (rewarded) grantExtraMoves()
+        }
+    }
+
+    private fun grantExtraMoves() {
+        val state = _uiState.value
+        if (state.phase != GamePhase.LOST || state.extraMovesUsed) return
+        _uiState.update {
+            it.copy(
+                movesLeft = 5,
+                phase = GamePhase.IDLE,
+                extraMovesUsed = true,
+                selectedCell = null,
+                hint = null
+            )
+        }
+        scheduleHintTimer()
     }
 
     fun loadLevel(levelNumber: Int) {
@@ -342,11 +377,12 @@ class GameViewModel(
     class Factory(
         private val levelNumber: Int,
         private val progressRepository: ProgressRepository,
-        private val soundEngine: SoundEngine
+        private val soundEngine: SoundEngine,
+        private val adPlacementProvider: AdPlacementProvider
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return GameViewModel(levelNumber, progressRepository, soundEngine) as T
+            return GameViewModel(levelNumber, progressRepository, soundEngine, adPlacementProvider) as T
         }
     }
 }

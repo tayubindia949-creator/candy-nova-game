@@ -97,7 +97,8 @@ fun GameScreen(
     onSwipe: (from: CellPos, dRow: Int, dCol: Int) -> Unit,
     onRestartLevel: () -> Unit,
     onNextLevel: (Int) -> Unit,
-    onBackToMap: () -> Unit
+    onBackToMap: () -> Unit,
+    onWatchRewardedAd: () -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
     var showCombosDialog by remember { mutableStateOf(false) }
@@ -367,7 +368,9 @@ fun GameScreen(
                 score = uiState.score,
                 objectives = uiState.objectiveProgressList,
                 onRetry = onRestartLevel,
-                onMap = onBackToMap
+                onMap = onBackToMap,
+                onWatchRewardedAd = onWatchRewardedAd,
+                showRewardedOption = !uiState.extraMovesUsed
             )
         }
 
@@ -606,7 +609,9 @@ private fun GameOverOverlay(
     score: Int,
     objectives: List<ObjectiveProgress>,
     onRetry: () -> Unit,
-    onMap: () -> Unit
+    onMap: () -> Unit,
+    onWatchRewardedAd: () -> Unit,
+    showRewardedOption: Boolean
 ) {
     Box(
         modifier = Modifier
@@ -654,6 +659,17 @@ private fun GameOverOverlay(
                 }
 
                 Spacer(modifier = Modifier.height(22.dp))
+                if (showRewardedOption) {
+                    Button(
+                        onClick = onWatchRewardedAd,
+                        modifier = Modifier.fillMaxWidth().height(52.dp).testTag("rewarded_extra_moves_button"),
+                        shape = RoundedCornerShape(26.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = NovaMint)
+                    ) {
+                        Text("Watch Ad for 5 Extra Moves", style = MaterialTheme.typography.titleMedium)
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                }
                 Button(
                     onClick = onRetry,
                     modifier = Modifier

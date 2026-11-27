@@ -1,10 +1,12 @@
 package com.example
 
+import android.app.Activity
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.Lifecycle
@@ -124,11 +126,13 @@ fun CandyNovaApp(
                 factory = GameViewModel.Factory(
                     levelNumber = levelNumber,
                     progressRepository = appViewModel.progressRepository,
-                    soundEngine = appViewModel.soundEngine
+                    soundEngine = appViewModel.soundEngine,
+                    adPlacementProvider = appViewModel.adPlacementProvider
                 )
             )
             val gameUiState by gameViewModel.uiState.collectAsStateWithLifecycle()
 
+            val activity = LocalContext.current as Activity
             GameScreen(
                 uiState = gameUiState,
                 soundEnabled = settings.soundEnabled,
@@ -151,7 +155,8 @@ fun CandyNovaApp(
                 onBackToMap = {
                     appViewModel.soundEngine.playClick()
                     navController.popBackStack()
-                }
+                },
+                onWatchRewardedAd = { gameViewModel.watchAdForExtraMoves(activity) }
             )
         }
 
