@@ -1,0 +1,6 @@
+{
+  "name": "Candy Nova",
+  "description": "An original offline cosmic match-3 candy puzzle game with 120 levels, special boosters, and local progress saving.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

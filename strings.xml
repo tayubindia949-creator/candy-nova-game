@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Candy Nova</string>
+    <string name="home_tagline">Cosmic Match-3 Puzzle</string>
+    <string name="play_level_cta">Play Level %1$d</string>
+    <string name="level_map_button">Level Map</string>
+    <string name="settings_button">Settings</string>
+    <string name="total_stars_label">%1$d / %2$d Stars</string>
+    <string name="levels_cleared_label">%1$d / %2$d Levels</string>
+    <string name="moves_label">Moves</string>
+    <string name="score_label">Score</string>
+    <string name="level_title">Level %1$d</string>
+    <string name="objectives_label">Objectives</string>
+    <string name="level_complete_title">Level Complete!</string>
+    <string name="game_over_title">Out of Moves!</string>
+    <string name="next_level_button">Next Level</string>
+    <string name="replay_button">Replay</string>
+    <string name="try_again_button">Try Again</string>
+    <string name="back_to_map_button">Level Map</string>
+    <string name="settings_title">Settings</string>
+    <string name="sound_effects_label">Sound Effects</string>
+    <string name="music_label">Cosmic Music</string>
+    <string name="haptics_label">Haptic Feedback</string>
+    <string name="reset_progress_button">Reset All Progress</string>
+    <string name="reset_progress_confirm_title">Reset Progress?</string>
+    <string name="reset_progress_confirm_body">This will erase all high scores and stars across all 120 levels and lock levels back to Level 1.</string>
+    <string name="confirm_reset">Reset</string>
+    <string name="cancel">Cancel</string>
+    <string name="cosmic_shuffle_banner">No moves left — Cosmic Shuffle!</string>
+    <string name="new_best_badge">NEW BEST!</string>
+    <string name="combos_guide_title">Special Candies &amp; Combos</string>
+</resources>
