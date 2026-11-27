@@ -5,8 +5,11 @@ import android.app.Activity
 import android.content.Context
 import android.view.ViewGroup
 import com.unity3d.ads.BannerAd
-import com.unity3d.ads.BannerLoadConfiguration
+import com.unity3d.ads.BannerConfiguration
+import com.unity3d.ads.BannerShowListener
 import com.unity3d.ads.BannerSize
+import com.unity3d.ads.LoadListener
+import com.unity3d.ads.UnityAdsError
 import com.unity3d.ads.IUnityAdsInitializationListener
 import com.unity3d.ads.IUnityAdsLoadListener
 import com.unity3d.ads.IUnityAdsShowListener
@@ -54,16 +57,34 @@ class UnityRewardedAdProvider : AdPlacementProvider,
     private fun loadBanner() {
         if (!initialized || bannerAd != null) return
 
-        val config = BannerLoadConfiguration.Builder(
+        val showListener = object : BannerShowListener {
+            override fun onImpression(ad: BannerAd) = Unit
+            override fun onClicked(ad: BannerAd) = Unit
+            override fun onFailedToShow(
+                ad: BannerAd,
+                error: UnityAdsError
+            ) = Unit
+        }
+
+        val config = BannerConfiguration.Builder(
             BANNER_ID,
-            BannerSize(320, 50)
+            BannerSize(320, 50),
+            showListener
         ).build()
 
-        BannerAd.load(config) { ad, error ->
-            if (ad != null) {
-                bannerAd = ad
+        BannerAd.load(
+            config,
+            object : LoadListener<BannerAd> {
+                override fun onAdLoaded(
+                    ad: BannerAd?,
+                    error: UnityAdsError?
+                ) {
+                    if (ad != null) {
+                        bannerAd = ad
+                    }
+                }
             }
-        }
+        )
     }
 
     fun showBannerIn(container: ViewGroup) {
