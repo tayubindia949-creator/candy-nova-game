@@ -11,7 +11,7 @@ import com.example.data.local.CandyNovaDatabase
 import com.example.data.local.LevelProgressEntity
 import com.example.game.LevelCatalog
 import com.example.monetization.AdPlacementProvider
-import com.example.monetization.UnityRewardedAdProvider
+import com.example.monetization.NoOpAdPlacementProvider
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -25,7 +25,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val progressRepository = ProgressRepository(database.levelProgressDao())
     val settingsRepository = SettingsRepository(application)
     val soundEngine = SoundEngine()
-    val adPlacementProvider: AdPlacementProvider = UnityRewardedAdProvider()
+    val adPlacementProvider: AdPlacementProvider = NoOpAdPlacementProvider()
 
     val progressMap: StateFlow<Map<Int, LevelProgressEntity>> =
         progressRepository.progressMap.stateIn(
